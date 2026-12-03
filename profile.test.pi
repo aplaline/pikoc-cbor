@@ -1,10 +1,19 @@
-// The Pico Desktop profile against that project's shared vectors (vectors/pico-desktop.json, from
+// The Pikoc Desktop profile against that project's shared vectors (vectors/pikoc-desktop.json, from
 // packages/protocol/vectors/cbor.json): byte-exact encoding, decoded values compared through
 // `diagnostic` with float bits, and everything outside the profile rejected.
 import { describe, it, expect } from "std/test"
 import { readText } from "std/fs"
 import { hex } from "std/encoding"
-import { Cbor, CborError, PICO_DESKTOP, decode, diagnostic, encode, integer, tagged } from "./index"
+import {
+  Cbor,
+  CborError,
+  PIKOC_DESKTOP,
+  decode,
+  diagnostic,
+  encode,
+  integer,
+  tagged
+} from "./index"
 
 struct Decodable {
   name: string
@@ -23,7 +32,7 @@ struct CborVectors {
   invalid: Rejected[]
 }
 
-const vectors = JSON.parse<CborVectors>(await readText("vectors/pico-desktop.json"))
+const vectors = JSON.parse<CborVectors>(await readText("vectors/pikoc-desktop.json"))
 
 function diag(v: Cbor): string {
   diagnostic(v, { floatBits: true })
@@ -31,25 +40,27 @@ function diag(v: Cbor): string {
 
 function rejects(bytes: Uint8Array): bool {
   try {
-    decode(bytes, PICO_DESKTOP)
+    decode(bytes, PIKOC_DESKTOP)
     false
   } catch (e: CborError) {
     true
   }
 }
 
-describe("the Pico Desktop vectors", () => {
+describe("the Pikoc Desktop vectors", () => {
   for (const v of vectors.roundtrip) {
     it(`encodes ${v.name}`, () => {
-      expect(hex.encode(encode(decode(hex.decode(v.hex), PICO_DESKTOP), PICO_DESKTOP))).toBe(v.hex)
+      expect(
+        hex.encode(encode(decode(hex.decode(v.hex), PIKOC_DESKTOP), PIKOC_DESKTOP))
+      ).toBe(v.hex)
     })
     it(`decodes ${v.name}`, () => {
-      expect(diag(decode(hex.decode(v.hex), PICO_DESKTOP))).toBe(v.diag)
+      expect(diag(decode(hex.decode(v.hex), PIKOC_DESKTOP))).toBe(v.diag)
     })
   }
   for (const v of vectors.decode) {
     it(`accepts ${v.name}`, () => {
-      expect(diag(decode(hex.decode(v.hex), PICO_DESKTOP))).toBe(v.diag)
+      expect(diag(decode(hex.decode(v.hex), PIKOC_DESKTOP))).toBe(v.diag)
     })
   }
   for (const v of vectors.invalid) {
@@ -65,7 +76,7 @@ function nestingRefused(depth: int): bool {
     deep = Cbor.List([deep])
   }
   try {
-    encode(deep, PICO_DESKTOP)
+    encode(deep, PIKOC_DESKTOP)
     false
   } catch (e: CborError) {
     true
@@ -74,7 +85,7 @@ function nestingRefused(depth: int): bool {
 
 describe("the profile", () => {
   it("writes every float as a double", () => {
-    expect(hex.encode(encode(Cbor.Float(1.5), PICO_DESKTOP))).toBe("fb3ff8000000000000")
+    expect(hex.encode(encode(Cbor.Float(1.5), PIKOC_DESKTOP))).toBe("fb3ff8000000000000")
   })
   it("limits nesting to 32 levels", () => {
     expect(nestingRefused(32)).toBe(false)
@@ -82,9 +93,14 @@ describe("the profile", () => {
   })
   it("refuses to encode what it can't decode", () => {
     let refused = 0
-    for (const v of [tagged(1, integer(0)), Cbor.Undefined, Cbor.Simple(16), Cbor.Pairs([{ key: integer(-1), value: Cbor.Null }])]) {
+    for (const v of [
+      tagged(1, integer(0)),
+      Cbor.Undefined,
+      Cbor.Simple(16),
+      Cbor.Pairs([{ key: integer(-1), value: Cbor.Null }])
+    ]) {
       try {
-        encode(v, PICO_DESKTOP);
+        encode(v, PIKOC_DESKTOP);
       } catch (e: CborError) {
         refused += 1
       }

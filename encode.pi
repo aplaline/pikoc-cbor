@@ -43,8 +43,7 @@ class Writer {
       out.writeUint16(0x7e00)
       return
     }
-    scratch.setFloat16(0, f)
-    if (scratch.getFloat16(0) == f) {
+    if (fitsFloat16(scratch, f)) {
       out.writeByte(0xf9)
       out.writeFloat16(f)
       return
@@ -152,4 +151,15 @@ export function encode(v: Cbor, options: CborOptions = {}): Uint8Array throws Cb
   const w = new Writer(options)
   w.item(v, 1)
   return w.result()
+}
+
+/// Whether `f` survives a round trip through half precision. `scratch` holds 8 bytes, so its
+/// accessors can't throw `RangeError`.
+function fitsFloat16(scratch: DataView, f: f64): bool {
+  try {
+    scratch.setFloat16(0, f)
+    return scratch.getFloat16(0) == f
+  } catch (e: RangeError) {
+    panic(`cbor: ${e.message}`)
+  }
 }

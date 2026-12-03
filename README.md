@@ -1,17 +1,17 @@
-# pico-cbor
+# pikoc-cbor
 
-[CBOR](https://www.rfc-editor.org/rfc/rfc8949) (RFC 8949) for [Pico](https://github.com/padcom/pico-lang): encode and decode
+[CBOR](https://www.rfc-editor.org/rfc/rfc8949) (RFC 8949) for [Pikoc](https://github.com/aplaline/pikoc): encode and decode
 CBOR items, write them in diagnostic notation, and read typed values out of them for schema decoders. All of CBOR by
-default (tags, indefinite lengths, simple values, maps with any keys); options restrict it, and `PICO_DESKTOP` is the
-profile [Pico Desktop](https://github.com/padcom/pico-desktop)'s protocol uses. Plain Pico, no native code: it runs on
-every platform Pico does.
+default (tags, indefinite lengths, simple values, maps with any keys); options restrict it, and `PIKOC_DESKTOP` is the
+profile [Pikoc Desktop](https://github.com/padcom/pikoc-desktop)'s protocol uses. Plain Pikoc, no native code: it runs on
+every platform Pikoc does.
 
-It needs Pico 0.10.0 or later (`DataView`, `std/bytes`).
+It needs Pikoc 0.10.0 or later (`DataView`, `std/bytes`).
 
 ## Use
 
 ```ts
-import { Cbor, decode, diagnostic, encode, integer } from "padcom/pico-cbor"
+import { Cbor, decode, diagnostic, encode, integer } from "padcom/pikoc-cbor"
 
 const point = new Map<string, Cbor>()
 point.set("x", integer(3))
@@ -20,7 +20,7 @@ const bytes = encode(Cbor.Dict(point))   // a2 6178 03 6179 f93e00
 println(diagnostic(decode(bytes)))      // {"x": 3, "y": 1.5}
 ```
 
-Add it with `pico add https://github.com/padcom/pico-cbor --tag v0.1.0`.
+Add it with `pikoc add https://github.com/aplaline/pikoc-cbor --tag v0.2.0`.
 
 ## The data model
 
@@ -53,8 +53,8 @@ copies, never views of the input.
 | `anyKeys` | `true` | map keys other than text or unsigned integers (and mixed ones) allowed, as `Pairs` |
 | `floats` | `"shortest"` | `"double"`: every float in 8 bytes |
 
-`PICO_DESKTOP` is `{ maxDepth: 32, tags: false, indefinite: false, simple: false, anyKeys: false, floats: "double" }`;
-`profile.test.pi` checks it against Pico Desktop's shared vectors (`vectors/pico-desktop.json`).
+`PIKOC_DESKTOP` is `{ maxDepth: 32, tags: false, indefinite: false, simple: false, anyKeys: false, floats: "double" }`;
+`profile.test.pi` checks it against Pikoc Desktop's shared vectors (`vectors/pikoc-desktop.json`).
 
 ## Diagnostic notation
 
@@ -71,7 +71,7 @@ path (`$.user.name: expected text`).
 
 ## Tests
 
-`pico test .` (and `pico test --interp .`): RFC 8949 Appendix A, Pico Desktop's vectors, the options and a fuzz run.
+`pikoc test .` (and `pikoc test --interp .`): RFC 8949 Appendix A, Pikoc Desktop's vectors, the options and a fuzz run.
 
 ## License
 

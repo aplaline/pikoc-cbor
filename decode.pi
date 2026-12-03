@@ -32,17 +32,47 @@ class Reader {
     return at
   }
 
+  /// The floats at `at` (bytes `need` has checked): a `RangeError` would mean truncated input.
+  float16At(at: int): f64 throws CborError {
+    try {
+      return view.getFloat16(at)
+    } catch (e: RangeError) {
+      throw new CborError("truncated")
+    }
+  }
+
+  float32At(at: int): f32 throws CborError {
+    try {
+      return view.getFloat32(at)
+    } catch (e: RangeError) {
+      throw new CborError("truncated")
+    }
+  }
+
+  float64At(at: int): f64 throws CborError {
+    try {
+      return view.getFloat64(at)
+    } catch (e: RangeError) {
+      throw new CborError("truncated")
+    }
+  }
+
   argument(info: int): u64 throws CborError {
     if (info < 24) {
       return info as u64
     }
-    match (info) {
-      24 => view.getUint8(need(1)) as u64,
-      25 => view.getUint16(need(2)) as u64,
-      26 => view.getUint32(need(4)) as u64,
-      27 => view.getBigUint64(need(8)),
-      31 => throw new CborError("indefinite lengths are not allowed"),
-      _ => throw new CborError(`reserved additional information ${info}`),
+    // `need` checks the bytes are there, so the views can't throw `RangeError`.
+    try {
+      match (info) {
+        24 => view.getUint8(need(1)) as u64,
+        25 => view.getUint16(need(2)) as u64,
+        26 => view.getUint32(need(4)) as u64,
+        27 => view.getBigUint64(need(8)),
+        31 => throw new CborError("indefinite lengths are not allowed"),
+        _ => throw new CborError(`reserved additional information ${info}`),
+      }
+    } catch (e: RangeError) {
+      throw new CborError("truncated")
     }
   }
 
@@ -120,7 +150,11 @@ class Reader {
     const out = new Uint8Array(total)
     let at = 0
     for (const part of parts) {
-      out.setAll(part, at)
+      try {
+        out.setAll(part, at)
+      } catch (e: RangeError) {
+        throw new CborError("truncated")
+      }
       at += part.length
     }
     return out
@@ -247,12 +281,14 @@ class Reader {
         }
         Cbor.Simple(v)
       },
-      25 => Cbor.Float(view.getFloat16(need(2))),
-      26 => Cbor.Float(view.getFloat32(need(4)) as f64),
-      27 => Cbor.Float(view.getFloat64(need(8))),
+      25 => Cbor.Float(float16At(need(2))),
+      26 => Cbor.Float(float32At(need(4)) as f64),
+      27 => Cbor.Float(float64At(need(8))),
       31 => throw new CborError("unexpected break"),
       28 | 29 | 30 => throw new CborError(`reserved additional information ${info}`),
-      _ => if (any) Cbor.Simple(info) else throw new CborError("simple values other than false, true and null are not allowed"),
+      _ => if (any) Cbor.Simple(info) else throw new CborError(
+        "simple values other than false, true and null are not allowed"
+      ),
     }
   }
 }
