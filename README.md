@@ -6,7 +6,7 @@ default (tags, indefinite lengths, simple values, maps with any keys); options r
 profile [Pikoc Desktop](https://github.com/padcom/pikoc-desktop)'s protocol uses. Plain Pikoc, no native code: it runs on
 every platform Pikoc does.
 
-It needs Pikoc 0.10.0 or later (`DataView`, `std/bytes`).
+It needs Pikoc 0.15.0 or later.
 
 ## Use
 
