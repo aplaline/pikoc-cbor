@@ -13,7 +13,11 @@ export class InvalidPayload extends Error {
 }
 
 /// The members of a text-keyed map, which may only have `known` keys (a closed map).
-export function members(v: Cbor, path: string, known: string[]): Map<string, Cbor> throws InvalidPayload {
+export function members(
+  v: Cbor,
+  path: string,
+  known: string[]
+): Map<string, Cbor> throws InvalidPayload {
   match (v) {
     Dict { entries } => {
       for (const key of entries.keys()) {
@@ -28,7 +32,11 @@ export function members(v: Cbor, path: string, known: string[]): Map<string, Cbo
 }
 
 /// A required member.
-export function required(m: Map<string, Cbor>, key: string, path: string): Cbor throws InvalidPayload {
+export function required(
+  m: Map<string, Cbor>,
+  key: string,
+  path: string
+): Cbor throws InvalidPayload {
   const v = m.get(key)
   if (v == null) {
     throw new InvalidPayload(`${path}.${key}`, "present")

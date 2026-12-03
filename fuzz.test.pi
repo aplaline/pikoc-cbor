@@ -1,12 +1,30 @@
-// Untrusted bytes through the decoder, with the default options and the Pico Desktop profile:
+// Untrusted bytes through the decoder, with the default options and the Pikoc Desktop profile:
 // random bytes and mutations of valid items. decode may only throw CborError (a panic, such as
 // an out-of-bounds read, would end the run), and what it accepts must round-trip. Deterministic.
 import { describe, it, expect } from "std/test"
 import { Random } from "std/math"
 import { hex } from "std/encoding"
-import { CborError, CborOptions, PICO_DESKTOP, decode, encode } from "./index"
+import { CborError, CborOptions, PIKOC_DESKTOP, decode, encode } from "./index"
 
-const EDGES: int[] = [0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1f, 0x5f, 0x7f, 0x9f, 0xbf, 0xc0, 0xd8, 0xf7, 0xf8, 0xf9, 0xff, 0x00]
+const EDGES: int[] = [
+  0x17,
+  0x18,
+  0x19,
+  0x1a,
+  0x1b,
+  0x1f,
+  0x5f,
+  0x7f,
+  0x9f,
+  0xbf,
+  0xc0,
+  0xd8,
+  0xf7,
+  0xf8,
+  0xf9,
+  0xff,
+  0x00
+]
 
 const SEEDS: string[] = [
   "a26161016162820203", "9f018202039f0405ffff", "bf6346756ef563416d7421ff", "c11a514b67b0",
@@ -64,7 +82,10 @@ function survives(options: CborOptions, seed: int): int {
   const valid = SEEDS.map((s) => hex.decode(s))
   let accepted = 0
   for (let i = 0; i < 20000; i++) {
-    const bytes = if (i % 4 == 0) randomBytes(random) else mutate(valid[random.int(0, valid.length)], random)
+    const bytes = if (i % 4 == 0) randomBytes(random) else mutate(
+      valid[random.int(0, valid.length)],
+      random
+    )
     if (checks(bytes, options)) {
       accepted += 1
     }
@@ -76,7 +97,7 @@ describe("decoding untrusted bytes", () => {
   it("with the defaults: only CborError, and what it accepts round-trips", () => {
     expect(survives({}, 24301) > 500).toBe(true)
   })
-  it("with the Pico Desktop profile", () => {
-    expect(survives(PICO_DESKTOP, 8949) > 50).toBe(true)
+  it("with the Pikoc Desktop profile", () => {
+    expect(survives(PIKOC_DESKTOP, 8949) > 50).toBe(true)
   })
 })

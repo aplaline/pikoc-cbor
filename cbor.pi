@@ -73,9 +73,9 @@ export struct CborOptions {
 /// The defaults: all of CBOR, nesting up to 64.
 export const DEFAULT_MAX_DEPTH: int = 64
 
-/// Pico Desktop's profile (its protocol §3): no tags, definite lengths, only false/true/null,
+/// Pikoc Desktop's profile (its protocol §3): no tags, definite lengths, only false/true/null,
 /// text- or uint-keyed maps, nesting up to 32, doubles for every float.
-export const PICO_DESKTOP: CborOptions = {
+export const PIKOC_DESKTOP: CborOptions = {
   maxDepth: 32,
   tags: false,
   indefinite: false,

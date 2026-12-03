@@ -16,9 +16,13 @@ describe("decoding options", () => {
   it("can refuse tags, indefinite lengths and simple values", () => {
     expect(error("c11a514b67b0", { tags: false })).toBe("tags are not allowed")
     expect(error("9fff", { indefinite: false })).toBe("indefinite lengths are not allowed")
-    expect(error("5f42010243030405ff", { indefinite: false })).toBe("indefinite lengths are not allowed")
+    expect(
+      error("5f42010243030405ff", { indefinite: false })
+    ).toBe("indefinite lengths are not allowed")
     expect(error("f7", { simple: false })).toBe("undefined is not allowed")
-    expect(error("f0", { simple: false })).toBe("simple values other than false, true and null are not allowed")
+    expect(error("f0", { simple: false })).toBe(
+      "simple values other than false, true and null are not allowed"
+    )
     expect(error("f5", { simple: false })).toBe("")
   })
   it("limits nesting", () => {
@@ -60,8 +64,17 @@ describe("encoding", () => {
     expect(hex.encode(encode(Cbor.Float(1.5), { floats: "double" }))).toBe("fb3ff8000000000000")
   })
   it("writes tags, undefined, simple values and Pairs", () => {
-    const pairs = Cbor.Pairs([{ key: integer(-1), value: Cbor.Undefined }, { key: Cbor.Text("a"), value: Cbor.Simple(255) }])
-    expect(hex.encode(encode(Cbor.List([tagged(32, Cbor.Text("x")), pairs, Cbor.Simple(16)])))).toBe("83d8206178a220f76161f8fff0")
+    const pairs = Cbor.Pairs(
+      [
+        { key: integer(-1), value: Cbor.Undefined },
+        { key: Cbor.Text("a"), value: Cbor.Simple(255) }
+      ]
+    )
+    expect(hex.encode(encode(Cbor.List([
+      tagged(32, Cbor.Text("x")),
+      pairs,
+      Cbor.Simple(16)
+    ])))).toBe("83d8206178a220f76161f8fff0")
   })
   it("refuses simple values that have no encoding", () => {
     let refused = 0
