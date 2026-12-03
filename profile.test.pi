@@ -50,9 +50,10 @@ function rejects(bytes: Uint8Array): bool {
 describe("the Pikoc Desktop vectors", () => {
   for (const v of vectors.roundtrip) {
     it(`encodes ${v.name}`, () => {
-      expect(
-        hex.encode(encode(decode(hex.decode(v.hex), PIKOC_DESKTOP), PIKOC_DESKTOP))
-      ).toBe(v.hex)
+      expect(hex.encode(encode(
+        decode(hex.decode(v.hex), PIKOC_DESKTOP),
+        PIKOC_DESKTOP
+      ))).toBe(v.hex)
     })
     it(`decodes ${v.name}`, () => {
       expect(diag(decode(hex.decode(v.hex), PIKOC_DESKTOP))).toBe(v.diag)

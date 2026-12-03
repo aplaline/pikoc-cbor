@@ -70,9 +70,11 @@ describe("encoding", () => {
         { key: Cbor.Text("a"), value: Cbor.Simple(255) }
       ]
     )
-    expect(
-      hex.encode(encode(Cbor.List([tagged(32, Cbor.Text("x")), pairs, Cbor.Simple(16)])))
-    ).toBe("83d8206178a220f76161f8fff0")
+    expect(hex.encode(encode(Cbor.List([
+      tagged(32, Cbor.Text("x")),
+      pairs,
+      Cbor.Simple(16)
+    ])))).toBe("83d8206178a220f76161f8fff0")
   })
   it("refuses simple values that have no encoding", () => {
     let refused = 0
